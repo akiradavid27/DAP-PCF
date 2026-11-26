@@ -69,7 +69,7 @@ The deterministic dataset partition used in the manuscript is group-disjoint:
 
 ### Observation protocol
 
-The reported UCF101-DAP partial-observation experiments use the frame-bounded observation protocol. Feature extraction is performed independently for the first 25%, 50%, and 100% of each raw video; the dataset loader then selects the corresponding ratio-specific feature directory. No post-hoc temporal slicing of full-video features is used.
+The reported UCF101-DAP partial-observation experiments use the **frame-bounded observation** protocol. Feature extraction is performed independently for the first 25%, 50%, and 100% of each raw video; the dataset loader then selects the corresponding ratio-specific feature directory. No post-hoc temporal slicing of full-video features is used.
 
 Expected feature layout:
 

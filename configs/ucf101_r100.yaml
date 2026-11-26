@@ -1,0 +1,97 @@
+server: local
+device: cuda:0
+num_workers: 4
+paths:
+  videos_root: data_external/UCF-101
+  features_root: features/ucf101_dap
+  annotations_root: data_external/UCF101-DAP
+  checkpoints_dir: checkpoints
+  logs_dir: logs
+  vocab_dir: vocab
+pretrained_weights:
+  clip_weights: weights/ViT-B-32.pt
+  vidswin_weights: weights/swin_tiny_patch244_window877_kinetics400_1k.pth
+  sbert_model: sentence-transformers/paraphrase-distilroberta-base-v2
+features:
+  clip_model: ViT-B/32
+  vidswin_model: tiny
+  vidswin_pretrained: kinetics400
+  clip_dim: 512
+  vidswin_dim: 768
+  storage_format: pt
+frames:
+  num_sampled: 16
+  resolution: 224
+  vidswin_clip_length: 32
+  vidswin_temporal_stride: 16
+dataset:
+  name: ucf101_dap
+  observation_protocol: frame_bounded_observation
+  observation_ratio: 1.0
+  mixed_ratios: null
+  data_fraction: 1.0
+  max_caption_length: 30
+model:
+  d_model: 512
+  ablation:
+    use_motion: true
+    use_bidirectional: true
+  fusion_type: hpcf
+  alignment:
+    clip_proj: true
+    vidswin_proj: true
+    dropout: 0.1
+  encoder:
+    num_layers: 4
+    num_heads: 8
+    d_ff: 2048
+    dropout: 0.1
+    positional_encoding: sinusoidal
+  decoder:
+    num_layers: 4
+    num_heads: 8
+    d_ff: 2048
+    dropout: 0.1
+    word_embed_dim: 512
+  fusion:
+    num_heads: 8
+    d_ff: 2048
+    dropout: 0.1
+    num_stages: 3
+    pool_factor: 2
+training:
+  batch_size: 8
+  mixed_precision: true
+  epochs: 50
+  optimizer: adamw
+  learning_rate: 0.0001
+  weight_decay: 0.01
+  betas:
+  - 0.9
+  - 0.999
+  warmup_fraction: 0.1
+  scheduler: cosine
+  label_smoothing: 0.1
+  gradient_clip_max_norm: 1.0
+  scheduled_sampling:
+    enabled: false
+  early_stopping:
+    enabled: true
+    patience: 10
+    metric: CIDEr
+  validation_fraction: 0.1
+evaluation:
+  beam_size: 1
+  max_gen_length: 30
+  metrics:
+  - BLEU
+  - METEOR
+  - ROUGE-L
+  - CIDEr
+  sbert_model: sentence-transformers/paraphrase-distilroberta-base-v2
+seed: 42
+pin_memory: false
+logging:
+  tensorboard: true
+  validate_every_n_epochs: 1
+  save_every_n_epochs: 5
